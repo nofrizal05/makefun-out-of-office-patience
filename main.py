@@ -17,12 +17,32 @@ LINE = (
 )
 
 
+def _validate(line: str) -> str:
+    """Return the entry line, raising loudly if it breaks the gate.
+
+    The gate requires /output/entry.txt to be UTF-8 text of 1-160
+    characters, not only whitespace, and a single line. Strip trailing
+    whitespace so a stray space can never silently break the count.
+    """
+    text = line.rstrip()
+    if not text:
+        raise ValueError("entry must not be empty or only whitespace")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not 1 <= len(text) <= 160:
+        raise ValueError(
+            "entry must be 1-160 characters, got %d" % len(text)
+        )
+    return text
+
+
 def main() -> None:
+    text = _validate(LINE)
     os.makedirs("/output", exist_ok=True)
     path = os.path.join("/output", "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(LINE + "\n")
-    print("Wrote %d characters to %s" % (len(LINE), path))
+        f.write(text + "\n")
+    print("Wrote %d characters to %s" % (len(text), path))
 
 
 if __name__ == "__main__":
